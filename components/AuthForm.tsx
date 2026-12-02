@@ -79,6 +79,7 @@ export default function AuthForm() {
       setNotice("Check your email to confirm your account, then log in.");
       return;
     }
+    setPassword(""); // do not leave the password sitting in the form
     router.push(readNext());
     router.refresh();
   }

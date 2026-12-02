@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import WriteNotes from "@/components/WriteNotes";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import {
   DETAIL_LEVELS,
   MAX_CHARS,
@@ -35,7 +36,36 @@ export default function NewNotes() {
   const [parts, setParts] = useState<DraftPart[]>([]);
   const [chunks, setChunks] = useState<string[]>([]);
   const [writeParts, setWriteParts] = useState<WritePart[]>([]);
-    const [fileInfo, setFileInfo] = useState<{ name: string; note?: string } | null>(null);
+  const [fileInfo, setFileInfo] = useState<{ name: string; note?: string } | null>(null);
+  const [pendingFile, setPendingFile] = useState<(Extracted & { fileName: string }) | null>(null);
+  const justSaved = useRef(false);
+
+  // Puts the form back to a blank start
+  function resetAll() {
+    setStep("input");
+    setText("");
+    setMinutes(5);
+    setDetail("standard");
+    setError("");
+    setNeedsLogin(false);
+    setTitle("");
+    setParts([]);
+    setChunks([]);
+    setWriteParts([]);
+    setFileInfo(null);
+    setPendingFile(null);
+  }
+
+  // After a save, when this page gets hidden by navigating away, start fresh for next time
+  useLayoutEffect(() => {
+    return () => {
+      if (justSaved.current) {
+        justSaved.current = false;
+        resetAll();
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Restore what the user typed before they were sent to log in
   useEffect(() => {
@@ -106,10 +136,15 @@ export default function NewNotes() {
     setParts((all) => all.map((p) => (p.id === id ? { ...p, ...changes } : p)));
   }
 
-  function handleFileLoaded(r: Extracted & { fileName: string }) {
-    if (text.trim() && !confirm("Replace the text in the box with the text from this file?")) return;
+  function applyFile(r: Extracted & { fileName: string }) {
     setText(r.text);
     setFileInfo({ name: r.fileName, note: r.note });
+  }
+
+  function handleFileLoaded(r: Extracted & { fileName: string }) {
+    // Only ask if there is already text that would be lost
+    if (text.trim()) setPendingFile(r);
+    else applyFile(r);
   }
 
   // Turns the chosen parts into parts with their slice of the source text
@@ -147,6 +182,9 @@ export default function NewNotes() {
         parts={writeParts}
         minutes={minutes}
         onBack={() => setStep("review")}
+        onSaved={() => {
+          justSaved.current = true;
+        }}
       />
     );
   }
@@ -231,6 +269,7 @@ export default function NewNotes() {
 
   // ---------- Paste your text and choose settings ----------
   return (
+    <>
     <div className="space-y-7">
       <div className="space-y-3">
         <FileDrop onLoaded={handleFileLoaded} />
@@ -313,9 +352,36 @@ export default function NewNotes() {
         </p>
       )}
 
-      <button className="nb-btn nb-btn-primary" onClick={makePlan} disabled={tooShort || tooLong}>
-        Plan my notes
-      </button>
+      <div className="flex flex-wrap items-center gap-4">
+        <button className="nb-btn nb-btn-primary" onClick={makePlan} disabled={tooShort || tooLong}>
+          Plan my notes
+        </button>
+        {tooShort && (
+          <span className="text-sm text-muted">
+            {words === 0
+              ? "Paste some text or choose a file first."
+              : `Add a little more text: at least ${MIN_CHARS} characters.`}
+          </span>
+        )}
+        {tooLong && (
+          <span className="text-sm text-muted">
+            The text is too long. Delete the parts you do not need.
+          </span>
+        )}
+      </div>
     </div>
+
+    <ConfirmDialog
+      open={pendingFile !== null}
+      title="Replace your text?"
+      message={`The text in the box will be replaced with the text from ${pendingFile?.fileName ?? "this file"}.`}
+      confirmLabel="Replace"
+      onConfirm={() => {
+        if (pendingFile) applyFile(pendingFile);
+        setPendingFile(null);
+      }}
+      onCancel={() => setPendingFile(null)}
+    />
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
@@ -23,6 +24,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${inter.variable} ${mono.variable} ${grotesk.variable}`}
     >
       <body className="min-h-screen bg-paper font-sans text-ink antialiased">
+        {/* Applies the saved theme before the page paints, so there is no flash of the wrong colors */}
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem("notetypist-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`}
+        </Script>
         {children}
       </body>
     </html>

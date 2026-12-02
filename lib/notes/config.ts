@@ -1,7 +1,7 @@
 export const DEFAULT_WPM = 40; // later we will use each user's measured speed
 export const MIN_CHARS = 200;
-export const MAX_CHARS = 30000;
-export const MAX_PARTS = 20;
+export const MAX_CHARS = 40000;
+export const MAX_PARTS = 25;
 export const MINUTE_OPTIONS = [3, 5, 10] as const;
 
 // ratio = how much of the original the notes keep, measured in words

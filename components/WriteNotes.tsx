@@ -6,6 +6,7 @@ import type { PartNotes, WritePart } from "@/lib/notes/types";
 import { createClient } from "@/lib/supabase/client";
 import { countWords } from "@/lib/text/prepare";
 import { makeTypeable } from "@/lib/text/typeable";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 type Status =
   | { state: "pending" }
@@ -18,9 +19,10 @@ type Props = {
   parts: WritePart[];
   minutes: number;
   onBack: () => void;
+  onSaved?: () => void;
 };
 
-export default function WriteNotes({ title, parts, minutes, onBack }: Props) {
+export default function WriteNotes({ title, parts, minutes, onBack, onSaved }: Props) {
   const router = useRouter();
   const [status, setStatus] = useState<Record<string, Status>>(() =>
     Object.fromEntries(parts.map((p) => [p.id, { state: "pending" } as Status]))
@@ -29,13 +31,22 @@ export default function WriteNotes({ title, parts, minutes, onBack }: Props) {
   const [running, setRunning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [leaveOpen, setLeaveOpen] = useState(false);
   const stopRef = useRef(false);
+  const startedRef = useRef(false);
   const doneRef = useRef(new Set<string>());
 
+  // Starts writing as soon as this screen opens, and stops if the user leaves
   useEffect(() => {
+    stopRef.current = false;
+    if (!startedRef.current) {
+      startedRef.current = true; // React runs effects twice in development, so only start once
+      runAll();
+    }
     return () => {
       stopRef.current = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function writePart(p: WritePart): Promise<boolean> {
@@ -98,10 +109,19 @@ export default function WriteNotes({ title, parts, minutes, onBack }: Props) {
   }
 
   function goBack() {
-    if (doneRef.current.size === 0 || confirm("Going back will discard the notes written so far. Continue?")) {
+    // Nothing written yet means nothing to lose, so no question
+    if (doneRef.current.size === 0) {
       stopRef.current = true;
       onBack();
+    } else {
+      setLeaveOpen(true);
     }
+  }
+
+  function leave() {
+    stopRef.current = true;
+    setLeaveOpen(false);
+    onBack();
   }
 
   // The text we will save for a part: your edit if there is one, cleaned so it is typeable
@@ -170,34 +190,25 @@ export default function WriteNotes({ title, parts, minutes, onBack }: Props) {
       return;
     }
 
+    onSaved?.(); // tells the Create notes page to reset itself once we leave it
     router.push(`/notes/${set.id}`);
   }
 
   const doneCount = parts.filter((p) => status[p.id]?.state === "done").length;
   const allDone = doneCount === parts.length;
-  const hasStarted = parts.some((p) => status[p.id]?.state !== "pending");
   const busy = running || saving;
 
   return (
+    <>
     <div className="space-y-6">
       <div>
         <h2 className="font-heading text-3xl font-bold">
-          {allDone
-            ? "All parts written"
-            : hasStarted
-              ? "Writing your notes"
-              : "Ready to write your notes"}
+          {allDone ? "All parts written" : "Writing your notes"}
         </h2>
         <p className="mt-2 text-muted">
-          {hasStarted
-            ? `${doneCount} of ${parts.length} parts done. Keep this page open until you save, because your notes are not saved yet.`
-            : `${parts.length} ${parts.length === 1 ? "part" : "parts"} will be written one after another, which takes a few seconds each. Click Start writing when you are ready.`}
+          {doneCount} of {parts.length} parts done. Keep this page open until you save, because
+          your notes are not saved yet.
         </p>
-        {!hasStarted && (
-          <button className="nb-btn nb-btn-primary mt-5" onClick={runAll}>
-            Start writing
-          </button>
-        )}
       </div>
 
       <div className="flex gap-1.5" aria-hidden="true">
@@ -219,7 +230,7 @@ export default function WriteNotes({ title, parts, minutes, onBack }: Props) {
                   Part {i + 1}: {p.title}
                 </p>
                 <span className="text-sm text-muted">
-                  {s.state === "pending" && hasStarted && "Up next"}
+                  {s.state === "pending" && "Up next"}
                   {s.state === "working" && "Writing..."}
                   {s.state === "done" && `${countWords(edited[p.id] ?? s.result.notes)} words`}
                   {s.state === "error" && "Failed"}
@@ -288,7 +299,7 @@ export default function WriteNotes({ title, parts, minutes, onBack }: Props) {
         <button className="nb-btn" onClick={goBack} disabled={saving}>
           Back to the plan
         </button>
-        {!allDone && !running && hasStarted && (
+        {!allDone && !running && (
           <button className="nb-btn nb-btn-primary" onClick={runAll}>
             Continue writing
           </button>
@@ -305,5 +316,15 @@ export default function WriteNotes({ title, parts, minutes, onBack }: Props) {
         )}
       </div>
     </div>
+
+    <ConfirmDialog
+      open={leaveOpen}
+      title="Go back without saving?"
+      message="The notes written so far will be discarded. You can write them again from the plan."
+      confirmLabel="Discard notes"
+      onConfirm={leave}
+      onCancel={() => setLeaveOpen(false)}
+    />
+    </>
   );
 }
