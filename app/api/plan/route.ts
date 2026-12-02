@@ -66,6 +66,9 @@ export async function POST(request: Request) {
     if (status === 429) {
       return fail("The AI is busy or the free limit was reached. Try again in a minute.", 429);
     }
+    if (status === 503) {
+      return fail("The AI is very busy right now. Please try again in a minute.", 503);
+    }
     return fail("Could not plan your notes. Please try again.", 502);
   }
 }
