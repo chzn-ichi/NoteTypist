@@ -3,9 +3,16 @@ import { GoogleGenAI } from "@google/genai";
 // Temporary Google-side problems are worth retrying. Anything else (bad key, quota, bad request) is not.
 const RETRY_STATUSES = [500, 503, 504];
 const ATTEMPTS_PER_MODEL = 3;
+const TIMEOUT_MS = 40_000; // give up on one attempt after 40 seconds
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const statusOf = (err: unknown) => (err as { status?: number }).status ?? 0;
+
+// True when we gave up waiting, as opposed to Google sending an error
+export const isTimeout = (err: unknown) => {
+  const name = (err as { name?: string }).name;
+  return name === "TimeoutError" || name === "AbortError";
+};
 
 // Every AI call in the app goes through this one function.
 export async function generateText({
@@ -41,6 +48,7 @@ export async function generateText({
           config: {
             systemInstruction: system,
             temperature: json ? 0.2 : 0.4,
+            abortSignal: AbortSignal.timeout(TIMEOUT_MS),
             ...(json ? { responseMimeType: "application/json" } : {}),
           },
         });
@@ -50,6 +58,11 @@ export async function generateText({
         return text;
       } catch (err) {
         lastError = err;
+
+        if (isTimeout(err)) {
+          console.warn(`Gemini (${model}) took longer than ${TIMEOUT_MS / 1000}s, moving on.`);
+          break; // do not wait on the same model again: try the next one, if any
+        }
         if (!RETRY_STATUSES.includes(statusOf(err))) throw err; // not temporary: stop right away
 
         console.warn(`Gemini (${model}) returned ${statusOf(err)}, attempt ${attempt} of ${ATTEMPTS_PER_MODEL}.`);

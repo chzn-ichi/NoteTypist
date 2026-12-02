@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generateText } from "@/lib/ai/gemini";
+import { generateText, isTimeout } from "@/lib/ai/gemini";
 import { buildPlan, buildPlanPrompt, parseAiPlan, PLAN_SYSTEM_PROMPT } from "@/lib/ai/plan";
 import {
   DETAIL_LEVELS,
@@ -63,6 +63,9 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Planning failed:", err);
     const status = (err as { status?: number }).status;
+    if (isTimeout(err)) {
+      return fail("The AI took too long to answer. Please try again.", 504);
+    }
     if (status === 429) {
       return fail("The AI is busy or the free limit was reached. Try again in a minute.", 429);
     }

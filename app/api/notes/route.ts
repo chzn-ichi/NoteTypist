@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generateText } from "@/lib/ai/gemini";
+import { generateText, isTimeout } from "@/lib/ai/gemini";
 import { buildPartPrompt, buildRepairPrompt, NOTES_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import { DEFAULT_WPM, MAX_CHARS, MINUTE_OPTIONS } from "@/lib/notes/config";
 import { createClient } from "@/lib/supabase/server";
@@ -90,6 +90,9 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Writing notes failed:", err);
     const status = (err as { status?: number }).status;
+    if (isTimeout(err)) {
+      return fail("The AI took too long to answer. Please try again.", 504);
+    }
     if (status === 429) {
       return fail("The AI is busy or the free limit was reached. Wait a minute, then continue.", 429);
     }
