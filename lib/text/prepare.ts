@@ -8,7 +8,7 @@ export function cleanText(raw: string): string {
     .replace(/\r\n?/g, "\n")
     .replace(/\u00a0/g, " ")
     .split("\n")
-    .map((line) => line.replace(/^\s*[●•▪◦▫■□►➢➤]\s*/, "").trimEnd()) // bullet symbols
+        .map((line) => line.replace(/^\s*[●•▪◦▫■□►➢➤\uF000-\uF8FF]\s*/, "").trimEnd()) // bullet symbols
     .filter((line) => !/^\s*\d{1,4}\s*$/.test(line)) // lines that are only a page number
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")

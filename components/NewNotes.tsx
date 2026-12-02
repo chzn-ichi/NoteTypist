@@ -14,6 +14,9 @@ import {
   type DetailLevel,
 } from "@/lib/notes/config";
 import type { Plan, PlanPart, WritePart } from "@/lib/notes/types";
+import FileDrop from "@/components/FileDrop";
+import type { Extracted } from "@/lib/text/extract";
+
 
 type DraftPart = PlanPart & { include: boolean };
 type Step = "input" | "planning" | "review" | "write";
@@ -32,6 +35,7 @@ export default function NewNotes() {
   const [parts, setParts] = useState<DraftPart[]>([]);
   const [chunks, setChunks] = useState<string[]>([]);
   const [writeParts, setWriteParts] = useState<WritePart[]>([]);
+    const [fileInfo, setFileInfo] = useState<{ name: string; note?: string } | null>(null);
 
   // Restore what the user typed before they were sent to log in
   useEffect(() => {
@@ -100,6 +104,12 @@ export default function NewNotes() {
 
   function updatePart(id: string, changes: Partial<DraftPart>) {
     setParts((all) => all.map((p) => (p.id === id ? { ...p, ...changes } : p)));
+  }
+
+  function handleFileLoaded(r: Extracted & { fileName: string }) {
+    if (text.trim() && !confirm("Replace the text in the box with the text from this file?")) return;
+    setText(r.text);
+    setFileInfo({ name: r.fileName, note: r.note });
   }
 
   // Turns the chosen parts into parts with their slice of the source text
@@ -222,21 +232,31 @@ export default function NewNotes() {
   // ---------- Paste your text and choose settings ----------
   return (
     <div className="space-y-7">
-      <div>
-        <label htmlFor="source" className="mb-2 block font-semibold">
+      <div className="space-y-3">
+        <FileDrop onLoaded={handleFileLoaded} />
+
+        {fileInfo && (
+          <p className="text-sm text-muted">
+            Loaded {fileInfo.name}. {fileInfo.note} Check the text below and delete anything you do
+            not need.
+          </p>
+        )}
+
+        <label htmlFor="source" className="mt-2 block font-semibold">
           Your study material
         </label>
         <textarea
           id="source"
           className="nb-input h-72"
-          placeholder="Paste a lesson, a chapter, or your class notes here..."
+          placeholder="Or paste a lesson, a chapter, or your class notes here..."
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <p className="mt-2 text-sm text-muted">
+        <p className="text-sm text-muted">
           {words} words.{" "}
           {tooShort && words > 0 && `Add at least ${MIN_CHARS} characters.`}
-          {tooLong && `Too long: the limit is ${MAX_CHARS} characters.`}
+          {tooLong &&
+            `Too long: ${text.length.toLocaleString()} characters, and the limit is ${MAX_CHARS.toLocaleString()}. Delete the parts you do not need.`}
         </p>
       </div>
 
