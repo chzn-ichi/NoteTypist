@@ -10,8 +10,9 @@ import { createClient } from "@/lib/supabase/client";
 import { toggleTheme } from "@/lib/theme";
 
 const NAV = [
-  { href: "/notes", label: "My notes" },
-  { href: "/history", label: "History" },
+  { href: "/library", label: "Library", needsLogin: false },
+  { href: "/notes", label: "My notes", needsLogin: true },
+  { href: "/history", label: "History", needsLogin: true },
 ];
 
 export default function SiteHeader() {
@@ -48,6 +49,7 @@ export default function SiteHeader() {
 
   const initial = user?.email?.[0]?.toUpperCase() ?? "?";
   const onHome = pathname === "/";
+  const links = NAV.filter((item) => !item.needsLogin || user);
 
   return (
     <header className="flex items-center gap-6 py-5">
@@ -55,9 +57,9 @@ export default function SiteHeader() {
         <Logo />
       </Link>
 
-      {user && (
+      {ready && (
         <nav aria-label="Main" className="hidden items-center gap-6 sm:flex">
-          {NAV.map((item) => (
+          {links.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -99,7 +101,7 @@ export default function SiteHeader() {
                   {/* On small screens the header links live in this menu */}
                   <div className="sm:hidden">
                     <hr />
-                    {NAV.map((item) => (
+                    {links.map((item) => (
                       <Link
                         key={item.href}
                         href={item.href}

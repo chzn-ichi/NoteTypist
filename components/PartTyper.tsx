@@ -31,6 +31,7 @@ export default function PartTyper({ setId, position }: { setId: string; position
         .from("note_parts")
         .select("id, position, title, text")
         .eq("set_id", setId)
+        .eq("user_id", auth.user.id)
         .order("position");
 
       if (!parts || parts.length === 0) {

@@ -34,6 +34,7 @@ export default function NotesList() {
       const { data: sets, error } = await supabase
         .from("note_sets")
         .select("id, title, minutes, created_at, note_parts(id)")
+        .eq("user_id", auth.user.id)
         .order("created_at", { ascending: false });
 
       if (error || !sets) {
