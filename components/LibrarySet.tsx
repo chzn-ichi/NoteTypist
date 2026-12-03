@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { countWords } from "@/lib/text/prepare";
+import ReportDialog from "@/components/ReportDialog";
 
 type Part = { id: string; position: number; title: string; text: string };
 
@@ -31,6 +32,8 @@ export default function LibrarySet({ setId }: { setId: string }) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [copying, setCopying] = useState(false);
   const [copyError, setCopyError] = useState("");
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reported, setReported] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -190,6 +193,25 @@ export default function LibrarySet({ setId }: { setId: string }) {
             {copyError}
           </p>
         )}
+
+        {!isOwner && (
+          <div className="text-sm text-muted">
+            {reported ? (
+              "Thank you. Your report was sent."
+            ) : loggedIn ? (
+              <button type="button" className="nb-link" onClick={() => setReportOpen(true)}>
+                Report these notes
+              </button>
+            ) : (
+              <Link
+                href={`/login?next=${encodeURIComponent(`/library/${setId}`)}`}
+                className="nb-link"
+              >
+                Log in to report these notes
+              </Link>
+            )}
+          </div>
+        )}
       </div>
 
       <section aria-labelledby="parts-title">
@@ -210,6 +232,13 @@ export default function LibrarySet({ setId }: { setId: string }) {
           ))}
         </div>
       </section>
+
+      <ReportDialog
+        open={reportOpen}
+        setId={setId}
+        onClose={() => setReportOpen(false)}
+        onReported={() => setReported(true)}
+      />
     </div>
   );
 }

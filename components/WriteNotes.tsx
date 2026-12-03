@@ -18,11 +18,12 @@ type Props = {
   title: string;
   parts: WritePart[];
   minutes: number;
+  wpm: number;
   onBack: () => void;
   onSaved?: () => void;
 };
 
-export default function WriteNotes({ title, parts, minutes, onBack, onSaved }: Props) {
+export default function WriteNotes({ title, parts, minutes, wpm, onBack, onSaved }: Props) {
   const router = useRouter();
   const [status, setStatus] = useState<Record<string, Status>>(() =>
     Object.fromEntries(parts.map((p) => [p.id, { state: "pending" } as Status]))
@@ -60,6 +61,7 @@ export default function WriteNotes({ title, parts, minutes, onBack, onSaved }: P
           title: p.title,
           keyItems: p.keyItems,
           minutes,
+          wpm,
         }),
       });
       const data = await res.json();

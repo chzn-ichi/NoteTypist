@@ -7,16 +7,22 @@ import { createClient } from "@/lib/supabase/client";
 import WriteNotes from "@/components/WriteNotes";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import {
+  DEFAULT_WPM,
   DETAIL_LEVELS,
   MAX_CHARS,
+  MAX_WPM,
   MIN_CHARS,
+  MIN_WPM,
   MINUTE_OPTIONS,
+  clampWpm,
   estimateParts,
   type DetailLevel,
 } from "@/lib/notes/config";
 import type { Plan, PlanPart, WritePart } from "@/lib/notes/types";
 import FileDrop from "@/components/FileDrop";
 import type { Extracted } from "@/lib/text/extract";
+import { useTypingSpeed } from "@/hooks/useTypingSpeed";
+import { SAMPLE_NOTES } from "@/lib/samples";
 
 
 type DraftPart = PlanPart & { include: boolean };
@@ -39,6 +45,8 @@ export default function NewNotes() {
   const [fileInfo, setFileInfo] = useState<{ name: string; note?: string } | null>(null);
   const [pendingFile, setPendingFile] = useState<(Extracted & { fileName: string }) | null>(null);
   const justSaved = useRef(false);
+  const speed = useTypingSpeed();
+  const [wpmText, setWpmText] = useState<string | null>(null); // null means use the measured speed
 
   // Puts the form back to a blank start
   function resetAll() {
@@ -54,6 +62,7 @@ export default function NewNotes() {
     setWriteParts([]);
     setFileInfo(null);
     setPendingFile(null);
+    setWpmText(null);
   }
 
   // After a save, when this page gets hidden by navigating away, start fresh for next time
@@ -94,7 +103,10 @@ export default function NewNotes() {
   const words = trimmed ? trimmed.split(/\s+/).length : 0;
   const tooShort = trimmed.length < MIN_CHARS;
   const tooLong = text.length > MAX_CHARS;
-  const estParts = estimateParts(words, minutes, detail);
+  // The speed we use: what the user typed, or the measured one
+  const typedWpm = wpmText === null ? NaN : parseInt(wpmText, 10);
+  const wpm = Number.isFinite(typedWpm) ? clampWpm(typedWpm) : speed.wpm;
+  const estParts = estimateParts(words, minutes, detail, wpm);
 
   
   async function makePlan() {
@@ -114,7 +126,7 @@ export default function NewNotes() {
     const res = await fetch("/api/plan", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, minutes, detail }),
+      body: JSON.stringify({ text, minutes, detail, wpm }),
     });
     const data = await res.json();
 
@@ -181,6 +193,7 @@ export default function NewNotes() {
         title={title}
         parts={writeParts}
         minutes={minutes}
+        wpm={wpm}
         onBack={() => setStep("review")}
         onSaved={() => {
           justSaved.current = true;
@@ -329,6 +342,57 @@ export default function NewNotes() {
           ))}
         </div>
       </div>
+
+      <div>
+        <label htmlFor="wpm" className="mb-2 block font-semibold">
+          Your typing speed
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            id="wpm"
+            type="number"
+            inputMode="numeric"
+            min={MIN_WPM}
+            max={MAX_WPM}
+            className="nb-input"
+            style={{ width: "6rem" }}
+            value={wpmText ?? String(speed.wpm)}
+            onChange={(e) => setWpmText(e.target.value)}
+            onBlur={() => {
+              if (wpmText === null) return;
+              const n = parseInt(wpmText, 10);
+              setWpmText(Number.isFinite(n) ? String(clampWpm(n)) : null);
+            }}
+          />
+          <span className="text-sm text-muted">words per minute</span>
+          {wpmText !== null && (
+            <button type="button" className="nb-link" onClick={() => setWpmText(null)}>
+              Use my measured speed
+            </button>
+          )}
+        </div>
+        <p className="mt-2 text-sm text-muted">
+          {wpmText !== null ? (
+            "Using the speed you entered."
+          ) : speed.source === "history" ? (
+            `Measured from your last ${speed.sessions} typing ${speed.sessions === 1 ? "session" : "sessions"}. Parts are sized so that the minutes you choose match your speed.`
+          ) : speed.loggedIn ? (
+            <>
+              No typing history yet, so we assume {DEFAULT_WPM} wpm.{" "}
+              <Link
+                href={`/type/${SAMPLE_NOTES[0].id}`}
+                className="font-semibold underline underline-offset-4"
+              >
+                Type a sample
+              </Link>{" "}
+              and we will measure yours.
+            </>
+          ) : (
+            `Log in and we will measure your real speed. Until then we assume ${DEFAULT_WPM} wpm.`
+          )}
+        </p>
+      </div>
+
 
       {words > 0 && !tooShort && (
         <p className="rounded-lg border-2 border-ink bg-surface px-4 py-3">

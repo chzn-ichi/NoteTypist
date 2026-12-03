@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateText, isTimeout } from "@/lib/ai/gemini";
 import { buildPartPrompt, buildRepairPrompt, NOTES_SYSTEM_PROMPT } from "@/lib/ai/prompts";
-import { DEFAULT_WPM, MAX_CHARS, MINUTE_OPTIONS } from "@/lib/notes/config";
+import { DEFAULT_WPM, MAX_CHARS, MAX_TARGET_WORDS, MINUTE_OPTIONS, clampWpm } from "@/lib/notes/config";
 import { createClient } from "@/lib/supabase/server";
 import { checkCoverage } from "@/lib/text/coverage";
 import { countWords } from "@/lib/text/prepare";
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   if (!auth.user) return fail("Please log in to generate notes.", 401);
 
   // 2. Read and check what the browser sent
-  let body: { source?: unknown; title?: unknown; keyItems?: unknown; minutes?: unknown };
+  let body: { source?: unknown; title?: unknown; keyItems?: unknown; minutes?: unknown; wpm?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -35,6 +35,7 @@ export async function POST(request: Request) {
         .slice(0, 30)
     : [];
   const minutes = Number(body.minutes);
+  const wpm = clampWpm(Number(body.wpm) || DEFAULT_WPM);
 
   if (source.length < 50) return fail("This part has too little text.", 400);
   if (source.length > MAX_CHARS) return fail("This part is too long.", 400);
@@ -44,7 +45,11 @@ export async function POST(request: Request) {
 
   // 3. Target length = typing speed x minutes, but never much longer than the source itself
   const sourceWords = countWords(source);
-  const targetWords = Math.min(DEFAULT_WPM * minutes, Math.max(40, Math.round(sourceWords * 0.9)));
+  const targetWords = Math.min(
+    wpm * minutes,
+    MAX_TARGET_WORDS,
+    Math.max(40, Math.round(sourceWords * 0.9)) // never much longer than the source itself
+  );
 
   // 4. Write, clean, check coverage, and repair once if needed
   try {

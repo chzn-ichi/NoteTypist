@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 type Props = {
   open: boolean;
@@ -107,7 +108,16 @@ export default function ShareDialog({
           />
           <span>
             I understand that anyone can read and copy these notes. I have the right to share them,
-            and they contain no private or personal information.
+            and they contain no private or personal information. I have read the{" "}
+            <Link
+              href="/rules"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline underline-offset-4"
+            >
+              community rules
+            </Link>
+            .
           </span>
         </label>
 
