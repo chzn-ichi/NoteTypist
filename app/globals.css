@@ -205,3 +205,4 @@
 /* Button with an icon beside the text, and a full-width variant */
 .nb-btn-row { flex-direction: row; gap: 10px; }
 .nb-btn-block { width: 100%; }
+

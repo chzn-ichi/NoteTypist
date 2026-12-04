@@ -6,6 +6,9 @@ export default function Home() {
   return (
     <Page wide>
       <section className="pt-8 sm:pt-14">
+        <p className="mb-5 inline-block rounded-full border-2 border-ink bg-pri px-4 py-1 text-sm font-semibold text-[#111111]">
+          Type to Learn. Learn to Type.
+        </p>
         <h1 className="max-w-3xl font-heading text-4xl font-bold leading-tight sm:text-6xl">
           Type your notes. Learn them while you practice.
         </h1>

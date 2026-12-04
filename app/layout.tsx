@@ -12,8 +12,12 @@ const grotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "NoteTypist",
-  description: "Practice touch-typing by retyping your own study notes.",
+  title: {
+    default: "NoteTypist: Type to Learn. Learn to Type.",
+    template: "%s | NoteTypist",
+  },
+  description:
+    "Type to Learn. Learn to Type. Turn your study notes into typing practice.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
