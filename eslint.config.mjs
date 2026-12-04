@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The generated PDF reader file is not our code
+    "public/pdf.worker.min.mjs",
   ]),
 ]);
 

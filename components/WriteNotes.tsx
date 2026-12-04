@@ -37,18 +37,7 @@ export default function WriteNotes({ title, parts, minutes, wpm, onBack, onSaved
   const startedRef = useRef(false);
   const doneRef = useRef(new Set<string>());
 
-  // Starts writing as soon as this screen opens, and stops if the user leaves
-  useEffect(() => {
-    stopRef.current = false;
-    if (!startedRef.current) {
-      startedRef.current = true; // React runs effects twice in development, so only start once
-      runAll();
-    }
-    return () => {
-      stopRef.current = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
 
   async function writePart(p: WritePart): Promise<boolean> {
     setStatus((s) => ({ ...s, [p.id]: { state: "working" } }));
@@ -103,6 +92,21 @@ export default function WriteNotes({ title, parts, minutes, wpm, onBack, onSaved
     }
     setRunning(false);
   }
+
+
+  // Starts writing as soon as this screen opens, and stops if the user leaves
+  useEffect(() => {
+    stopRef.current = false;
+    if (!startedRef.current) {
+      startedRef.current = true; // React runs effects twice in development, so only start once
+      runAll();
+    }
+    return () => {
+      stopRef.current = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  
 
   async function retryOne(p: WritePart) {
     setRunning(true);

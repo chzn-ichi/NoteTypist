@@ -34,13 +34,15 @@ export default function ReportDialog({ open, setId, onClose, onReported }: Props
   }, [open]);
 
   // Start with an empty form each time it opens
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
       setReason("");
       setDetails("");
       setError("");
     }
-  }, [open]);
+  }
 
   async function submit() {
     setBusy(true);

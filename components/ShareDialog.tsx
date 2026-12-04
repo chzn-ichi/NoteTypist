@@ -35,13 +35,15 @@ export default function ShareDialog({
   }, [open]);
 
   // Start with the saved values each time the form opens
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
       setSubject(initialSubject);
       setDescription(initialDescription);
       setAgreed(false);
     }
-  }, [open, initialSubject, initialDescription]);
+  }
 
   const canShare = subject.trim().length > 0 && agreed && !busy;
 

@@ -135,9 +135,16 @@ export default function SiteHeader() {
         ) : (
           pathname !== "/login" && (
             <>
-              <button className="nb-link" onClick={toggleTheme}>
-                Switch theme
-              </button>
+              <span className="sm:hidden">
+                <Link href="/library" className="nb-link">
+                  Library
+                </Link>
+              </span>
+              <span className="hidden sm:inline">
+                <button className="nb-link" onClick={toggleTheme}>
+                  Switch theme
+                </button>
+              </span>
               <Link href="/login" className="nb-btn">
                 Log in
               </Link>

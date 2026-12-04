@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 // Where to go after login. Only pages on our own site are allowed.
@@ -32,11 +32,11 @@ export default function AuthForm() {
   const [googleLoading, setGoogleLoading] = useState(false);
 
   // If Google sent the user back with a problem, say so
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("error") === "google") {
-      setError("Google sign-in did not finish. Please try again.");
-    }
-  }, []);
+  const urlError =
+    useSearchParams().get("error") === "google"
+      ? "Google sign-in did not finish. Please try again."
+      : "";
+  const shownError = error || urlError;
 
   async function handleGoogle() {
     setError("");
@@ -140,9 +140,9 @@ export default function AuthForm() {
           )}
         </label>
 
-        {error && (
+        {shownError && (
           <p role="alert" className="rounded-lg border-2 border-ink bg-err px-3 py-2 text-sm text-[#111111]">
-            {error}
+            {shownError}
           </p>
         )}
         {notice && (

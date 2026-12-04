@@ -73,7 +73,6 @@ export default function NewNotes() {
         resetAll();
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Restore what the user typed before they were sent to log in
@@ -83,9 +82,11 @@ export default function NewNotes() {
       if (!raw) return;
       sessionStorage.removeItem(DRAFT_KEY); // use it once
       const d = JSON.parse(raw);
+      /* eslint-disable react-hooks/set-state-in-effect -- copying saved browser storage into the form */
       if (typeof d.text === "string") setText(d.text);
       if ((MINUTE_OPTIONS as readonly number[]).includes(d.minutes)) setMinutes(d.minutes);
       if (d.detail in DETAIL_LEVELS) setDetail(d.detail);
+      /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
       // storage unavailable or damaged: just start with an empty form
     }
