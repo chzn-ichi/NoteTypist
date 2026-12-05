@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import IconButton from "@/components/IconButton";
+import { useDismiss } from "@/hooks/useDismiss";
 import { createClient } from "@/lib/supabase/client";
 
 const PAGE = 12;
@@ -18,16 +20,25 @@ type Row = {
 
 type Sort = "new" | "popular";
 
+const SORTS: { value: Sort; label: string }[] = [
+  { value: "new", label: "Newest" },
+  { value: "popular", label: "Most copied" },
+];
+
 export default function LibraryList() {
   const [input, setInput] = useState(""); // what the user is typing
   const [query, setQuery] = useState(""); // what we actually search for
   const [sort, setSort] = useState<Sort>("new");
+  const [sortOpen, setSortOpen] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   const [rows, setRows] = useState<Row[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const requestId = useRef(0);
+  const sortRef = useRef<HTMLDivElement>(null);
+
+  useDismiss(sortOpen, sortRef, () => setSortOpen(false));
 
   // Wait until the user stops typing for 300ms before searching.
   // Characters that have a special meaning in search filters are replaced with spaces.
@@ -80,43 +91,74 @@ export default function LibraryList() {
     load();
   }, [query, sort, limit]);
 
+  function chooseSort(value: Sort) {
+    setSort(value);
+    setLimit(PAGE);
+    setSortOpen(false);
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="min-w-0 flex-1">
-          <span className="sr-only">Search the library</span>
-          <input
-            type="search"
-            className="nb-input"
-            placeholder="Search by topic, subject or title"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
-        </label>
-        <div className="flex gap-2" role="group" aria-label="Sort by">
-          <button
-            type="button"
-            className={sort === "new" ? "nb-btn nb-btn-primary" : "nb-btn"}
-            aria-pressed={sort === "new"}
-            onClick={() => {
-              setSort("new");
-              setLimit(PAGE);
-            }}
-          >
-            Newest
-          </button>
-          <button
-            type="button"
-            className={sort === "popular" ? "nb-btn nb-btn-primary" : "nb-btn"}
-            aria-pressed={sort === "popular"}
-            onClick={() => {
-              setSort("popular");
-              setLimit(PAGE);
-            }}
-          >
-            Most copied
-          </button>
+      <div>
+        <div className="flex items-center gap-3">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Search the library</span>
+            <input
+              type="search"
+              className="nb-input"
+              placeholder="Search by topic, subject or title"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
+          </label>
+
+          <div className="relative" ref={sortRef}>
+            <IconButton
+              label="Sort the library"
+              aria-haspopup="menu"
+              aria-expanded={sortOpen}
+              onClick={() => setSortOpen((o) => !o)}
+            >
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+              </svg>
+            </IconButton>
+
+            {sortOpen && (
+              <div className="nb-menu" role="menu" aria-label="Sort by" style={{ width: "11rem" }}>
+                {SORTS.map((s) => (
+                  <button
+                    key={s.value}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={sort === s.value}
+                    className="nb-menu-item"
+                    onClick={() => chooseSort(s.value)}
+                  >
+                    <span aria-hidden="true" className="inline-block w-5">
+                      {sort === s.value ? "✓" : ""}
+                    </span>
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
+
+        <p className="mt-2 text-sm text-muted">
+          {sort === "new" ? "Newest first" : "Most copied first"}
+        </p>
       </div>
 
       {error && (

@@ -26,5 +26,6 @@ export async function GET(request: Request) {
   }
 
   // Something went wrong: back to the login page with an error flag
-  return NextResponse.redirect(`${origin}/login?error=google`);
+  const reason = next.startsWith("/reset-password") ? "reset" : "google";
+  return NextResponse.redirect(`${origin}/login?error=${reason}`);
 }

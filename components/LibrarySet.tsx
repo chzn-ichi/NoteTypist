@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { countWords } from "@/lib/text/prepare";
 import ReportDialog from "@/components/ReportDialog";
+import IconButton from "@/components/IconButton";
 
 type Part = { id: string; position: number; title: string; text: string };
 
@@ -134,18 +135,53 @@ export default function LibrarySet({ setId }: { setId: string }) {
 
   return (
     <div className="space-y-8">
-      <div>
-        {set.subject && (
-          <span className="inline-block rounded-full border-2 border-ink bg-pri px-3 py-0.5 text-xs font-semibold text-[#111111]">
-            {set.subject}
-          </span>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          {set.subject && (
+            <span className="inline-block rounded-full border-2 border-ink bg-pri px-3 py-0.5 text-xs font-semibold text-[#111111]">
+              {set.subject}
+            </span>
+          )}
+          <h1 className="mt-3 font-heading text-4xl font-bold">{set.title}</h1>
+          {set.description && <p className="mt-3 text-lg text-muted">{set.description}</p>}
+          <p className="mt-3 text-sm text-muted">
+            {parts.length} {parts.length === 1 ? "part" : "parts"}, about {parts.length * set.minutes}{" "}
+            minutes of typing, copied {set.copies} {set.copies === 1 ? "time" : "times"}.
+          </p>
+        </div>
+
+        {!isOwner && (
+          <IconButton
+            label={
+              reported
+                ? "You reported these notes"
+                : loggedIn
+                  ? "Report these notes"
+                  : "Log in to report these notes"
+            }
+            disabled={reported}
+            onClick={() =>
+              loggedIn
+                ? setReportOpen(true)
+                : router.push(`/login?next=${encodeURIComponent(`/library/${setId}`)}`)
+            }
+          >
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+              <line x1="4" y1="22" x2="4" y2="15" />
+            </svg>
+          </IconButton>
         )}
-        <h1 className="mt-3 font-heading text-4xl font-bold">{set.title}</h1>
-        {set.description && <p className="mt-3 text-lg text-muted">{set.description}</p>}
-        <p className="mt-3 text-sm text-muted">
-          {parts.length} {parts.length === 1 ? "part" : "parts"}, about {parts.length * set.minutes}{" "}
-          minutes of typing, copied {set.copies} {set.copies === 1 ? "time" : "times"}.
-        </p>
       </div>
 
       <div className="flex flex-col items-start gap-3">
@@ -194,23 +230,10 @@ export default function LibrarySet({ setId }: { setId: string }) {
           </p>
         )}
 
-        {!isOwner && (
-          <div className="text-sm text-muted">
-            {reported ? (
-              "Thank you. Your report was sent."
-            ) : loggedIn ? (
-              <button type="button" className="nb-link" onClick={() => setReportOpen(true)}>
-                Report these notes
-              </button>
-            ) : (
-              <Link
-                href={`/login?next=${encodeURIComponent(`/library/${setId}`)}`}
-                className="nb-link"
-              >
-                Log in to report these notes
-              </Link>
-            )}
-          </div>
+        {reported && (
+          <p role="status" className="text-sm text-muted">
+            Thank you. Your report was sent.
+          </p>
         )}
       </div>
 

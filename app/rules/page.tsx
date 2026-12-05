@@ -1,7 +1,7 @@
 import Page from "@/components/Page";
+import { SITE } from "@/lib/site";
 
-// CHANGE THIS to an email address where you can be reached
-const CONTACT = "awiten.chosengrace@gmail.com";
+const CONTACT = SITE.contact;
 
 const SECTIONS = [
   {

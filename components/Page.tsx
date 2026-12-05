@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Logo from "@/components/Logo";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 type Props = {
   children: React.ReactNode;
@@ -34,6 +35,8 @@ export default function Page({ children, wide = false, narrow = false, back }: P
         )}
         {children}
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

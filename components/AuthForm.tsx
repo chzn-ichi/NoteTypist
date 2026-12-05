@@ -3,6 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import PasswordInput from "@/components/PasswordInput";
 
 // Where to go after login. Only pages on our own site are allowed.
 function readNext(): string {
@@ -32,10 +34,13 @@ export default function AuthForm() {
   const [googleLoading, setGoogleLoading] = useState(false);
 
   // If Google sent the user back with a problem, say so
+  const errorParam = useSearchParams().get("error");
   const urlError =
-    useSearchParams().get("error") === "google"
+    errorParam === "google"
       ? "Google sign-in did not finish. Please try again."
-      : "";
+      : errorParam === "reset"
+        ? "That reset link is invalid or has expired. Request a new one, and open it in the same browser where you asked for it."
+        : "";
   const shownError = error || urlError;
 
   async function handleGoogle() {
@@ -124,21 +129,23 @@ export default function AuthForm() {
           />
         </label>
 
-        <label className="block">
-          <span className="mb-1 block text-sm font-semibold">Password</span>
-          <input
-            className="nb-input"
-            type="password"
-            required
+        <div>
+          <PasswordInput
+            label="Password"
+            value={password}
+            onChange={setPassword}
             minLength={8}
             autoComplete={mode === "login" ? "current-password" : "new-password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            hint={mode === "signup" ? "At least 8 characters." : undefined}
           />
-          {mode === "signup" && (
-            <span className="mt-1 block text-sm text-muted">At least 8 characters.</span>
+          {mode === "login" && (
+            <p className="mt-2 text-right">
+              <Link href="/forgot-password" className="nb-link">
+                Forgot password?
+              </Link>
+            </p>
           )}
-        </label>
+        </div>
 
         {shownError && (
           <p role="alert" className="rounded-lg border-2 border-ink bg-err px-3 py-2 text-sm text-[#111111]">
@@ -167,6 +174,28 @@ export default function AuthForm() {
       >
         {mode === "login" ? "New here? Create an account" : "Already have an account? Log in"}
       </button>
+
+      <p className="mt-6 text-sm text-muted">
+        By continuing, you agree to the{" "}
+        <Link
+          href="/terms"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold underline underline-offset-4"
+        >
+          Terms of Use
+        </Link>{" "}
+        and the{" "}
+        <Link
+          href="/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold underline underline-offset-4"
+        >
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </div>
   );
 }
