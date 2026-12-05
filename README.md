@@ -46,7 +46,7 @@ Everything runs on free tiers.
 1. Clone the repository and install the dependencies:
 
    ```bash
-   git clone https://github.com/YOUR-USERNAME/notetypist.git
+   git clone https://github.com/chzn-ichi/notetypist.git
    cd notetypist
    npm install
    ```
