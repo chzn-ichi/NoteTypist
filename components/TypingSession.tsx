@@ -10,6 +10,7 @@ import { useDismiss } from "@/hooks/useDismiss";
 import { useTyping, type Mode } from "@/hooks/useTyping";
 import { createClient } from "@/lib/supabase/client";
 import { toggleTheme } from "@/lib/theme";
+import KeyboardNotice from "@/components/KeyboardNotice";
 
 type Props = {
   note: { id: string; title: string; text: string };
@@ -158,6 +159,8 @@ export default function TypingSession({
         >
           Back
         </Link>
+
+        <KeyboardNotice />
         {shownSegments && shownSegments.length > 1 && (
           <div className="mb-6">
             <PartProgress segments={shownSegments} currentIndex={currentIndex} />
