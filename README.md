@@ -17,7 +17,7 @@ Practice touch-typing by retyping your own study notes. Upload a lesson, let AI 
 - **Review before saving.** Preview, edit and rewrite any part.
 - **Progress tracking.** Saved note sets with a segmented progress bar, typing history and stats.
 - **Public library.** Share a set (off by default), search other students' notes, copy them to your own account, or report them. Copies cannot be shared again.
-- **Accounts.** Email and password, or Google sign-in.
+- **Accounts.** Email and password (with emailed reset codes), or Google sign-in.
 - **Design.** Soft neobrutalism with a calm typing screen, in light and dark themes.
 
 ## Tech stack
@@ -125,6 +125,11 @@ scripts/          build helpers
 - Uploaded documents are treated as data, never as instructions, to guard against prompt injection.
 - Only generated notes can be shared. The original upload is never stored.
 - On the Gemini free tier, content sent to the API may be used by Google to improve its products. Do not use private or sensitive material.
+- See the [privacy policy](https://notetypist.vercel.app/privacy), the [terms of use](https://notetypist.vercel.app/terms) and the [community rules](https://notetypist.vercel.app/rules).
+
+## Deployment
+
+The site runs on [Vercel](https://vercel.com) (free Hobby plan) and deploys automatically on every push to `main`. In Vercel, set the same environment variables as in `.env.local`. After the first deploy, add the live address to Supabase (**Authentication > URL Configuration**: Site URL and Redirect URLs) and to the Google OAuth client's authorized origins. Password reset codes are sent through Brevo, set up as custom SMTP in Supabase.
 
 ## Known limitations
 
@@ -135,7 +140,6 @@ scripts/          build helpers
 
 ## Roadmap
 
-- Deploy to Vercel, with privacy and terms pages
 - Recall quizzes and spaced repetition
 - OCR for scanned notes
 - Collections in the public library
