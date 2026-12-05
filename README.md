@@ -1,8 +1,12 @@
 # NoteTypist
 
+**Type to Learn. Learn to Type.**
+
+**Live site: https://notetypist.vercel.app/**
+
 Practice touch-typing by retyping your own study notes. Upload a lesson, let AI turn it into short typeable paragraphs, and learn the material while you build your typing speed.
 
-> A hobby project, built for fun and learning.
+> A hobby project, built for fun and learning. Works best on a computer with a keyboard.
 
 ## What it does
 
