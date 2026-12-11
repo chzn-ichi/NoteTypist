@@ -134,7 +134,7 @@ The site runs on [Vercel](https://vercel.com) (free Hobby plan) and deploys auto
 ## Known limitations
 
 - Scanned PDFs and photos have no text to read yet. Tables and images are skipped.
-- Documents are limited to 40,000 characters.
+- Documents are limited to 50,000 characters.
 - There is no daily usage limit yet.
 - English is the focus language.
 

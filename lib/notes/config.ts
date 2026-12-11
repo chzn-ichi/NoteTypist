@@ -8,7 +8,7 @@ export function clampWpm(n: number) {
   return Math.min(MAX_WPM, Math.max(MIN_WPM, Math.round(n)));
 }
 export const MIN_CHARS = 200;
-export const MAX_CHARS = 40000;
+export const MAX_CHARS = 50000;
 export const MAX_PARTS = 25;
 export const MINUTE_OPTIONS = [3, 5, 10] as const;
 
